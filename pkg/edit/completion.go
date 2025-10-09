@@ -86,7 +86,20 @@ func completionStart(ed *Editor, bindings tk.Bindings, ev *eval.Evaler, cfg comp
 					}
 				}
 
-				if len(prefix) > len(rep) && strings.HasPrefix(strings.ToLower(prefix), strings.ToLower(rep)) {
+				trimQuote := func(s string) string {
+					for _, q := range []string{`"`, `'`} {
+						if after, ok := strings.CutPrefix(s, q); ok {
+							s = strings.TrimSuffix(after, q)
+							break
+						}
+					}
+					return s
+				}
+
+				if strings.HasPrefix(
+					strings.ToLower(trimQuote(prefix)),
+					strings.ToLower(trimQuote(rep)),
+				) {
 					s.Pending = tk.PendingCode{
 						Content: prefix,
 						From:    result.Replace.From, To: result.Replace.To}
