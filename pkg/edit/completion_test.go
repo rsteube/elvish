@@ -91,15 +91,28 @@ func TestCompleteFilename(t *testing.T) {
 	testThatOutputErrorIsBubbled(t, f, "edit:complete-filename ls ''")
 }
 
-func TestCompleteSingleQuotedCandidate(t *testing.T) {
+func TestCompleteSingleCandidateQuoted(t *testing.T) {
 	lscolors.SetTestLsColors(t)
 	f := setup(t)
 
-	testutil.ApplyDir(testutil.Dir{"one": "", "two": ""})
+	testutil.ApplyDir(testutil.Dir{"one": "", "two three": ""})
 
 	feedInput(f.TTYCtrl, "on\"e\"\t")
 	f.TestTTY(t,
 		"~> one", Styles,
+		"   vvvv", term.DotHere,
+	)
+}
+
+func TestCompleteSingleCandidateOpenQuoted(t *testing.T) {
+	lscolors.SetTestLsColors(t)
+	f := setup(t)
+
+	testutil.ApplyDir(testutil.Dir{"one": "", "two three": ""})
+
+	feedInput(f.TTYCtrl, "two\" \t")
+	f.TestTTY(t,
+		"~> \"two three\"", Styles,
 		"   vvvv", term.DotHere,
 	)
 }
