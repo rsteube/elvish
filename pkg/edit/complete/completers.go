@@ -35,7 +35,7 @@ func completeArg(p np.Path, ev *eval.Evaler, cfg Config) (*context, []RawItem, e
 	var expr np.SimpleExprData
 	if p.Match(np.SimpleExpr(&expr, ev), np.Store(&form)) && form.Head != nil && form.Head != expr.Compound {
 		// Case 2: in an incomplete argument.
-		ctx := &context{"argument", expr.Value, expr.PrimarType, expr.Compound.Range()}
+		ctx := &context{"argument", expr.Value, parse.Bareword, expr.Compound.Range()}
 		args := purelyEvalForm(form, expr.Value, expr.Compound.Range().From, ev)
 		items, err := generateArgs(args, ev, p, cfg)
 		return ctx, items, err
@@ -77,7 +77,7 @@ func completeCommand(p np.Path, ev *eval.Evaler, cfg Config) (*context, []RawIte
 	var form *parse.Form
 	if p.Match(np.SimpleExpr(&expr, ev), np.Store(&form)) && form.Head == expr.Compound {
 		// Case 4: At an already started command.
-		ctx := &context{"command", expr.Value, expr.PrimarType, expr.Compound.Range()}
+		ctx := &context{"command", expr.Value, parse.Bareword, expr.Compound.Range()}
 		items, err := generateCommands(expr.Value, ev, p)
 		return ctx, items, err
 	}
@@ -110,7 +110,7 @@ func completeIndex(p np.Path, ev *eval.Evaler, cfg Config) (*context, []RawItem,
 		if len(indexing.Indices) == 1 {
 			if indexee := ev.PurelyEvalPrimary(indexing.Head); indexee != nil {
 				ctx := &context{
-					"index", expr.Value, expr.PrimarType, expr.Compound.Range()}
+					"index", expr.Value, parse.Bareword, expr.Compound.Range()}
 				return ctx, generateIndices(indexee), nil
 			}
 		}
@@ -130,7 +130,7 @@ func completeRedir(p np.Path, ev *eval.Evaler, cfg Config) (*context, []RawItem,
 	var expr np.SimpleExprData
 	if p.Match(np.SimpleExpr(&expr, ev), np.Redir) {
 		// Non-empty redirection target.
-		ctx := &context{"redir", expr.Value, expr.PrimarType, expr.Compound.Range()}
+		ctx := &context{"redir", expr.Value, parse.Bareword, expr.Compound.Range()}
 		items, err := generateFileNames(expr.Value, nil)
 		return ctx, items, err
 	}

@@ -110,7 +110,7 @@ func TestComplete(t *testing.T) {
 		// Candidates are deduplicated.
 		Args(cb("ls "), ev, dupCfg).Rets(
 			&Result{
-				Name: "argument", Replace: r(3, 3),
+				Name: "argument", Seed: "", Replace: r(3, 3),
 				Items: []modes.CompletionItem{
 					ci("a"), ci("b"),
 				},
@@ -119,42 +119,42 @@ func TestComplete(t *testing.T) {
 		// Complete arguments using GenerateFileNames.
 		Args(cb("ls "), ev, cfg).Rets(
 			&Result{
-				Name: "argument", Replace: r(3, 3),
+				Name: "argument", Seed: "", Replace: r(3, 3),
 				Items: allFileNameItems},
 			nil),
 		Args(cb("ls a"), ev, cfg).Rets(
 			&Result{
-				Name: "argument", Replace: r(3, 4),
+				Name: "argument", Seed: "a", Replace: r(3, 4),
 				Items: []modes.CompletionItem{fci("a.exe", " ")}},
 			nil),
 		// GenerateForSudo completing external commands.
 		Args(cb("sudo "), ev, cfg).Rets(
 			&Result{
-				Name: "argument", Replace: r(5, 5),
+				Name: "argument", Seed: "", Replace: r(5, 5),
 				Items: []modes.CompletionItem{ci("external-cmd1"), ci("external-cmd2")}},
 			nil),
 		// GenerateForSudo completing non-command arguments.
 		Args(cb("sudo ls "), ev, cfg).Rets(
 			&Result{
-				Name: "argument", Replace: r(8, 8),
+				Name: "argument", Seed: "", Replace: r(8, 8),
 				Items: allFileNameItems},
 			nil),
 		// Custom arg completer, new argument
 		Args(cb("ls a "), ev, argGeneratorDebugCfg).Rets(
 			&Result{
-				Name: "argument", Replace: r(5, 5),
+				Name: "argument", Seed: "", Replace: r(5, 5),
 				Items: []modes.CompletionItem{ci(`[]string{"ls", "a", ""}`)}},
 			nil),
 		Args(cb("ls a b"), ev, argGeneratorDebugCfg).Rets(
 			&Result{
-				Name: "argument", Replace: r(5, 6),
+				Name: "argument", Seed: "b", Replace: r(5, 6),
 				Items: []modes.CompletionItem{ci(`[]string{"ls", "a", "b"}`)}},
 			nil),
 
 		// Complete for special command "set".
 		Args(cb("set "), ev, cfg).Rets(
 			&Result{
-				Name: "argument", Replace: r(4, 4),
+				Name: "argument", Seed: "", Replace: r(4, 4),
 				Items: []modes.CompletionItem{
 					ci("builtin-fn1~"), ci("builtin-fn2~"),
 					ci("builtin-var1"), ci("builtin-var2"),
@@ -165,7 +165,7 @@ func TestComplete(t *testing.T) {
 			}),
 		Args(cb("set @"), ev, cfg).Rets(
 			&Result{
-				Name: "argument", Replace: r(4, 5),
+				Name: "argument", Seed: "@", Replace: r(4, 5),
 				Items: []modes.CompletionItem{
 					ci("@builtin-fn1~"), ci("@builtin-fn2~"),
 					ci("@builtin-var1"), ci("@builtin-var2"),
@@ -176,7 +176,7 @@ func TestComplete(t *testing.T) {
 			}),
 		Args(cb("set local-ns1:"), ev, cfg).Rets(
 			&Result{
-				Name: "argument", Replace: r(4, 14),
+				Name: "argument", Seed: "local-ns1:", Replace: r(4, 14),
 				Items: []modes.CompletionItem{
 					ci("local-ns1:lorem"),
 				},
@@ -185,19 +185,19 @@ func TestComplete(t *testing.T) {
 		// case filenames).
 		Args(cb("set a = "), ev, cfg).Rets(
 			&Result{
-				Name: "argument", Replace: r(8, 8),
+				Name: "argument", Seed: "", Replace: r(8, 8),
 				Items: allFileNameItems,
 			}),
 		// But completing the "=" itself offers no candidates.
 		Args(cb("set a ="), ev, cfg).Rets(
 			&Result{
-				Name: "argument", Replace: r(6, 7),
+				Name: "argument", Seed: "=", Replace: r(6, 7),
 				Items: nil,
 			}),
 		// "tmp" has the same completer.
 		Args(cb("tmp "), ev, cfg).Rets(
 			&Result{
-				Name: "argument", Replace: r(4, 4),
+				Name: "argument", Seed: "", Replace: r(4, 4),
 				Items: []modes.CompletionItem{
 					ci("builtin-fn1~"), ci("builtin-fn2~"),
 					ci("builtin-var1"), ci("builtin-var2"),
@@ -209,7 +209,7 @@ func TestComplete(t *testing.T) {
 		// "del" has a similar completer.
 		Args(cb("del "), ev, cfg).Rets(
 			&Result{
-				Name: "argument", Replace: r(4, 4),
+				Name: "argument", Seed: "", Replace: r(4, 4),
 				Items: []modes.CompletionItem{
 					ci("local-fn1~"), ci("local-fn2~"),
 					ci("local-ns1:"), ci("local-ns2:"),
@@ -220,7 +220,7 @@ func TestComplete(t *testing.T) {
 		// Complete commands at an empty buffer, generating special forms,
 		// externals, functions, namespaces and variable assignments.
 		Args(cb(""), ev, cfg).Rets(
-			&Result{Name: "command", Replace: r(0, 0), Items: allCommandItems},
+			&Result{Name: "command", Seed: "", Replace: r(0, 0), Items: allCommandItems},
 			nil),
 		// Complete at an empty closure.
 		Args(cb("{ "), ev, cfg).Rets(
@@ -228,28 +228,28 @@ func TestComplete(t *testing.T) {
 			nil),
 		// Complete after a newline.
 		Args(cb("a\n"), ev, cfg).Rets(
-			&Result{Name: "command", Replace: r(2, 2), Items: allCommandItems},
+			&Result{Name: "command", Seed: "", Replace: r(2, 2), Items: allCommandItems},
 			nil),
 		// Complete after a semicolon.
 		Args(cb("a;"), ev, cfg).Rets(
-			&Result{Name: "command", Replace: r(2, 2), Items: allCommandItems},
+			&Result{Name: "command", Seed: "", Replace: r(2, 2), Items: allCommandItems},
 			nil),
 		// Complete after a pipe.
 		Args(cb("a|"), ev, cfg).Rets(
-			&Result{Name: "command", Replace: r(2, 2), Items: allCommandItems},
+			&Result{Name: "command", Seed: "", Replace: r(2, 2), Items: allCommandItems},
 			nil),
 		// Complete at the beginning of output capture.
 		Args(cb("a ("), ev, cfg).Rets(
-			&Result{Name: "command", Replace: r(3, 3), Items: allCommandItems},
+			&Result{Name: "command", Seed: "", Replace: r(3, 3), Items: allCommandItems},
 			nil),
 		// Complete at the beginning of exception capture.
 		Args(cb("a ?("), ev, cfg).Rets(
-			&Result{Name: "command", Replace: r(4, 4), Items: allCommandItems},
+			&Result{Name: "command", Seed: "", Replace: r(4, 4), Items: allCommandItems},
 			nil),
 		// Complete external commands with the e: prefix.
 		Args(cb("e:"), ev, cfg).Rets(
 			&Result{
-				Name: "command", Replace: r(0, 2),
+				Name: "command", Seed: "e:", Replace: r(0, 2),
 				Items: []modes.CompletionItem{
 					ci("e:external-cmd1"), ci("e:external-cmd2"),
 				}},
@@ -257,7 +257,7 @@ func TestComplete(t *testing.T) {
 		// Commands newly defined by fn are supported too.
 		Args(cb("fn new-fn { }; new-"), ev, cfg).Rets(
 			&Result{
-				Name: "command", Replace: r(15, 19),
+				Name: "command", Seed: "new-", Replace: r(15, 19),
 				Items: []modes.CompletionItem{ci("new-fn")}},
 			nil),
 
@@ -265,11 +265,11 @@ func TestComplete(t *testing.T) {
 
 		// Complete filenames for redirection.
 		Args(cb("p >"), ev, cfg).Rets(
-			&Result{Name: "redir", Replace: r(3, 3), Items: allFileNameItems},
+			&Result{Name: "redir", Seed: "", Replace: r(3, 3), Items: allFileNameItems},
 			nil),
 		Args(cb("p > a"), ev, cfg).Rets(
 			&Result{
-				Name: "redir", Replace: r(4, 5),
+				Name: "redir", Seed: "a", Replace: r(4, 5),
 				Items: []modes.CompletionItem{fci("a.exe", " ")}},
 			nil),
 
@@ -278,7 +278,7 @@ func TestComplete(t *testing.T) {
 		// All variables.
 		Args(cb("p $"), ev, cfg).Rets(
 			&Result{
-				Name: "variable", Replace: r(3, 3),
+				Name: "variable", Seed: "", Replace: r(3, 3),
 				Items: []modes.CompletionItem{
 					ci("E:"),
 					ci("builtin-fn1~"), ci("builtin-fn2~"),
@@ -292,7 +292,7 @@ func TestComplete(t *testing.T) {
 		// Variables with a prefix.
 		Args(cb("p $local-"), ev, cfg).Rets(
 			&Result{
-				Name: "variable", Replace: r(3, 9),
+				Name: "variable", Seed: "local-", Replace: r(3, 9),
 				Items: []modes.CompletionItem{
 					ci("local-fn1~"), ci("local-fn2~"),
 					ci("local-ns1:"), ci("local-ns2:"),
@@ -302,32 +302,32 @@ func TestComplete(t *testing.T) {
 		// Variables newly defined in the code, in the current scope.
 		Args(cb("var new-var; p $new-"), ev, cfg).Rets(
 			&Result{
-				Name: "variable", Replace: r(16, 20),
+				Name: "variable", Seed: "new-", Replace: r(16, 20),
 				Items: []modes.CompletionItem{ci("new-var")}},
 			nil),
 		// Sigils in "var" are not part of the variable name.
 		Args(cb("var @new-var = a b; p $new-"), ev, cfg).Rets(
 			&Result{
-				Name: "variable", Replace: r(23, 27),
+				Name: "variable", Seed: "new-", Replace: r(23, 27),
 				Items: []modes.CompletionItem{ci("new-var")}},
 			nil),
 		// Function parameters are recognized as newly defined variables too.
 		Args(cb("{ |new-var| p $new-"), ev, cfg).Rets(
 			&Result{
-				Name: "variable", Replace: r(15, 19),
+				Name: "variable", Seed: "new-", Replace: r(15, 19),
 				Items: []modes.CompletionItem{ci("new-var")}},
 			nil),
 		// Variables newly defined in the code, in an outer scope.
 		Args(cb("var new-var; { p $new-"), ev, cfg).Rets(
 			&Result{
-				Name: "variable", Replace: r(18, 22),
+				Name: "variable", Seed: "new-", Replace: r(18, 22),
 				Items: []modes.CompletionItem{ci("new-var")}},
 			nil),
 		// Variables newly defined in the code, but in a scope not visible from
 		// the point of completion, are not included.
 		Args(cb("{ var new-var } p $new-"), ev, cfg).Rets(
 			&Result{
-				Name: "variable", Replace: r(19, 23),
+				Name: "variable", Seed: "new-", Replace: r(19, 23),
 				Items: nil,
 			},
 			nil),
@@ -335,7 +335,7 @@ func TestComplete(t *testing.T) {
 		// Variables defined by fn are supported too.
 		Args(cb("fn new-fn { }; p $new-"), ev, cfg).Rets(
 			&Result{
-				Name: "variable", Replace: r(18, 22),
+				Name: "variable", Seed: "new-", Replace: r(18, 22),
 				Items: []modes.CompletionItem{ci("new-fn~")}},
 			nil),
 
@@ -343,14 +343,14 @@ func TestComplete(t *testing.T) {
 		//       01234567890123
 		Args(cb("p $local-ns1:"), ev, cfg).Rets(
 			&Result{
-				Name: "variable", Replace: r(13, 13),
+				Name: "variable", Seed: "", Replace: r(13, 13),
 				Items: []modes.CompletionItem{ci("lorem")}},
 			nil),
 		// Variables in the special e: namespace.
 		//       012345
 		Args(cb("p $e:"), ev, cfg).Rets(
 			&Result{
-				Name: "variable", Replace: r(5, 5),
+				Name: "variable", Seed: "", Replace: r(5, 5),
 				Items: []modes.CompletionItem{
 					ci("external-cmd1~"), ci("external-cmd2~"),
 				}},
@@ -359,7 +359,7 @@ func TestComplete(t *testing.T) {
 		//       012345
 		Args(cb("p $E:"), ev, cfg).Rets(
 			&Result{
-				Name: "variable", Replace: r(5, 5),
+				Name: "variable", Seed: "", Replace: r(5, 5),
 				Items: []modes.CompletionItem{
 					ci("ENV1"), ci("ENV2"),
 				}},
@@ -367,12 +367,12 @@ func TestComplete(t *testing.T) {
 		// Variables in a nonexistent namespace.
 		//       01234567
 		Args(cb("p $bad:"), ev, cfg).Rets(
-			&Result{Name: "variable", Replace: r(7, 7)},
+			&Result{Name: "variable", Seed: "", Replace: r(7, 7)},
 			nil),
 		// Variables in a nested nonexistent namespace.
 		//       0123456789012345678901
 		Args(cb("p $local-ns1:bad:bad:"), ev, cfg).Rets(
-			&Result{Name: "variable", Replace: r(21, 21)},
+			&Result{Name: "variable", Seed: "", Replace: r(21, 21)},
 			nil),
 
 		// No completion in supported context.
@@ -391,7 +391,7 @@ func TestComplete(t *testing.T) {
 			// Complete local external commands.
 			Args(cb("./"), ev, cfg).Rets(
 				&Result{
-					Name: "command", Replace: r(0, 2),
+					Name: "command", Seed: "./", Replace: r(0, 2),
 					Items: []modes.CompletionItem{
 						fci("./a.exe", " "), fci(`./d\`, "")},
 				},
@@ -403,7 +403,7 @@ func TestComplete(t *testing.T) {
 			// Complete local external commands.
 			Args(cb(`.\`), ev, cfg).Rets(
 				&Result{
-					Name: "command", Replace: r(0, 2),
+					Name: "command", Seed: "./", Replace: r(0, 2),
 					Items: []modes.CompletionItem{
 						fci(`.\a.exe`, " "), fci(`.\d\`, "")},
 				},
@@ -422,7 +422,7 @@ func TestComplete(t *testing.T) {
 			//       01234
 			Args(cb("p > d"), ev, cfg).Rets(
 				&Result{
-					Name: "redir", Replace: r(4, 5),
+					Name: "redir", Seed: "d", Replace: r(4, 5),
 					Items: []modes.CompletionItem{fci("d/", ""), fci("d2/", "")}},
 				nil,
 			),
@@ -430,13 +430,13 @@ func TestComplete(t *testing.T) {
 			// Complete local external commands.
 			Args(cb("./"), ev, cfg).Rets(
 				&Result{
-					Name: "command", Replace: r(0, 2),
+					Name: "command", Seed: "./", Replace: r(0, 2),
 					Items: allLocalCommandItems},
 				nil),
 			// After sudo.
 			Args(cb("sudo ./"), ev, cfg).Rets(
 				&Result{
-					Name: "argument", Replace: r(5, 7),
+					Name: "argument", Seed: "./", Replace: r(5, 7),
 					Items: allLocalCommandItems},
 				nil),
 		)

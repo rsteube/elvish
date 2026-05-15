@@ -65,35 +65,41 @@ func completionStart(ed *Editor, bindings tk.Bindings, ev *eval.Evaler, cfg comp
 		return
 	}
 	if smart {
-		prefix := ""
+		insertPrefix := ""
+		stemPrefix := ""
 		for i, item := range result.Items {
 			if i == 0 {
-				prefix = item.ToInsert
+				insertPrefix = item.ToInsert
+				stemPrefix = textPlain(item.ToShow)
 				continue
 			}
-			prefix = commonPrefix(prefix, item.ToInsert)
-			if prefix == "" {
+			insertPrefix = commonPrefix(insertPrefix, item.ToInsert)
+			stemPrefix = commonPrefix(stemPrefix, textPlain(item.ToShow))
+			if stemPrefix == "" {
 				break
 			}
 		}
-		if prefix != "" {
+		if stemPrefix != "" {
 			insertedPrefix := false
-			codeArea.MutateState(func(s *tk.CodeAreaState) {
-				rep := s.Buffer.Content[result.Replace.From:result.Replace.To]
-				if strings.HasPrefix(rep, "~/") {
-					if dir, err := os.UserHomeDir(); err == nil {
-						rep = strings.Replace(rep, "~", dir, 1)
-					}
+			seed := result.Seed
+			if strings.HasPrefix(seed, "~/") {
+				if dir, err := os.UserHomeDir(); err == nil {
+					seed = strings.Replace(seed, "~", dir, 1)
 				}
+			}
 
-				if len(prefix) > len(rep) && strings.HasPrefix(strings.ToLower(prefix), strings.ToLower(rep)) {
-					s.Pending = tk.PendingCode{
-						Content: prefix,
-						From:    result.Replace.From, To: result.Replace.To}
-					s.ApplyPending()
-					insertedPrefix = true
-				}
-			})
+			if len(stemPrefix) >= len(seed) && strings.HasPrefix(strings.ToLower(stemPrefix), strings.ToLower(seed)) {
+				codeArea.MutateState(func(s *tk.CodeAreaState) {
+					rep := s.Buffer.Content[result.Replace.From:result.Replace.To]
+					if insertPrefix != rep {
+						s.Pending = tk.PendingCode{
+							Content: insertPrefix,
+							From:    result.Replace.From, To: result.Replace.To}
+						s.ApplyPending()
+						insertedPrefix = true
+					}
+				})
+			}
 			if insertedPrefix {
 				return
 			}
@@ -241,6 +247,14 @@ func commonPrefix(s1, s2 string) string {
 		s2 = s2[n2:]
 	}
 	return s1
+}
+
+func textPlain(t ui.Text) string {
+	var sb strings.Builder
+	for _, seg := range t {
+		sb.WriteString(seg.Text)
+	}
+	return sb.String()
 }
 
 // The type for a native Go matcher. This is not equivalent to the Elvish
