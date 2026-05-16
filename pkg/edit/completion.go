@@ -88,6 +88,12 @@ func completionStart(ed *Editor, bindings tk.Bindings, ev *eval.Evaler, cfg comp
 				}
 			}
 
+			// TODO this prefix check fails at comparing prefixes that change quotation but are essentially the same.
+			// See the tests `TestCompleteSingleCandidateQuoted` and `TestCompleteSingleCandidateOpenQuoted` which were added to show this.
+			// E.g. the commandline might start with `two "` and complete to the single candidate `"two three"` due to the space in the name.
+			// This can go both ways so the prefix comparison should be done on the actual strings as the are parsed and not as they are visible on the commandline.
+			// The `codeArea` has a `CopyState()` function which might help by applying the change on a mutated buffer and comparing the parsed value.
+			// But that is just an idea. Anyway only change the code below to fix the issue above.
 			if len(stemPrefix) >= len(seed) && strings.HasPrefix(strings.ToLower(stemPrefix), strings.ToLower(seed)) {
 				codeArea.MutateState(func(s *tk.CodeAreaState) {
 					rep := s.Buffer.Content[result.Replace.From:result.Replace.To]
